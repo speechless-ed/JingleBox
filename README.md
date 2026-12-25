@@ -32,6 +32,15 @@ npm run build
 | `src/components/ui` | Button, GlassCard, Input, Avatar, GameCard |
 | `src/pages` | One file per screen |
 | `src/lib/supabase.ts` | The single Supabase client (`null` until env vars are set) |
+| `src/lib/rooms.ts` | Every call to the server about rooms |
+| `supabase/migrations` | The database: tables, security rules, server functions |
+
+## Rooms
+
+- Turn on **anonymous sign-ins** in the Supabase dashboard (Authentication), or nobody can create or join.
+- The migration in `supabase/migrations` is already applied to the project. For a new Supabase project, run it in the SQL editor.
+- Clients can't write to tables. They call `create_room`, `join_room`, `get_room_state` and `leave_room`, which check who is calling.
+- One browser is one player. To try several players on one computer, use different browsers or private windows.
 
 ## Environment variables
 
@@ -40,7 +49,7 @@ npm run build
 ## Stage status
 
 1. Foundation: built
-2. Room system
+2. Room system: built
 3. Game infrastructure
 4. Guess the Emoji
 5. Christmas Hot Takes

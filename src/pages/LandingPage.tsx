@@ -1,6 +1,6 @@
 import { Gift, Megaphone, Smile, Users } from 'lucide-react'
-import { useState } from 'react'
 import gift from '../assets/gift.png'
+import { BrandMark } from '../components/BrandMark'
 import { Button } from '../components/ui/Button'
 import { GameCard } from '../components/ui/GameCard'
 
@@ -11,17 +11,13 @@ const steps = [
   { title: 'Be the champion', text: 'Earn points and top the leaderboard.' },
 ]
 
-export function LandingPage() {
-  const [notice, setNotice] = useState('')
-  const showComingSoon = () => setNotice('Rooms are not open yet. They arrive in the next update.')
+type LandingPageProps = { onCreate: () => void; onJoin: () => void }
 
+export function LandingPage({ onCreate, onJoin }: LandingPageProps) {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="mx-auto flex w-full max-w-6xl items-center gap-2.5 px-5 py-4">
-        <img src={gift} alt="" width="44" height="35" className="h-auto w-11" />
-        <span className="font-display text-[22px] font-bold">
-          Jingle<span className="text-accent">Box</span>
-        </span>
+        <BrandMark />
       </header>
 
       <main className="flex flex-1 flex-col">
@@ -36,19 +32,16 @@ export function LandingPage() {
               Create a room, share the code and play festive games together, each on your own phone.
             </p>
             <div className="flex flex-wrap gap-3 pt-2">
-              <Button className="max-w-90 flex-[1_1_200px]" onClick={showComingSoon}>
+              <Button className="max-w-90 flex-[1_1_200px]" onClick={onCreate}>
                 <Gift aria-hidden="true" className="size-5" />
                 Create Room
               </Button>
-              <Button variant="secondary" className="max-w-90 flex-[1_1_200px]" onClick={showComingSoon}>
+              <Button variant="secondary" className="max-w-90 flex-[1_1_200px]" onClick={onJoin}>
                 <Users aria-hidden="true" className="size-5" />
                 Join Room
               </Button>
             </div>
             <p className="text-sm text-muted">No account needed. Just your name. Up to 12 players.</p>
-            <p role="status" className="min-h-5 text-sm text-accent-soft">
-              {notice}
-            </p>
           </section>
 
           <section
