@@ -1,0 +1,60 @@
+:root {
+  /* Brand */
+  --color-evergreen-950: #071C18;
+  --color-evergreen-900: #102D27;
+  --color-evergreen-800: #194238;
+  --color-evergreen-700: #245747;
+
+  --color-red-700: #85232D;
+  --color-red-500: #A92F38;
+  --color-red-400: #CE4850;
+
+  --color-gold-500: #D9B86C;
+  --color-gold-300: #F0D99D;
+
+  --color-cream-100: #F4EBD9;
+  --color-cream-300: #D8CEBD;
+
+  /* Semantic */
+  --background: var(--color-evergreen-950);
+  --surface: var(--color-evergreen-900);
+  --surface-secondary: var(--color-evergreen-800);
+  --text-primary: var(--color-cream-100);
+  --text-secondary: var(--color-cream-300);
+  --accent: var(--color-gold-500);
+  --primary: var(--color-red-500);
+
+  /* Glass */
+  --glass-background: rgba(255,255,255,0.06);
+  --glass-border: rgba(255,255,255,0.14);
+  --glass-blur: 16px;
+
+  /* Shadows */
+  --shadow-card: 0 8px 32px rgba(0,0,0,0.25);
+  --shadow-glow: 0 0 24px rgba(217,184,108,0.15);
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --radius-full: 9999px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Motion */
+  --transition-fast: 150ms ease;
+  --transition-normal: 200ms ease;
+  --transition-slow: 250ms ease;
+}

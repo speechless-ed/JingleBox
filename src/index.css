@@ -1,0 +1,44 @@
+@import 'tailwindcss';
+@import './styles/tokens.css';
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-secondary: var(--surface-secondary);
+  --color-fg: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--color-gold-300);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--color-red-700);
+  --color-primary-edge: var(--color-red-400);
+  --color-paper: var(--color-cream-100);
+  --color-ink: var(--color-evergreen-900);
+  --color-glass: var(--glass-background);
+  --color-glass-border: var(--glass-border);
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-background font-sans text-fg antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-gold-300);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
