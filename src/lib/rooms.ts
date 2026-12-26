@@ -12,9 +12,21 @@ export type Player = {
   isConnected: boolean
 }
 
+export type GameType = 'emoji' | 'hot_takes'
+
+export type Game = {
+  type: GameType
+  round: number
+  totalRounds: number
+  phase: 'question' | 'results' | 'finished'
+  endsAt: string | null
+}
+
 export type RoomState = {
   room: { id: string; code: string; status: 'lobby' | 'playing' | 'finished' | 'closed' }
   me: string
+  serverNow: string
+  game: Game | null
   players: Player[]
 }
 
@@ -26,6 +38,9 @@ const messages = {
   INVALID_NAME: `Enter a name of 1 to ${NAME_LENGTH} characters.`,
   NOT_IN_ROOM: "You're no longer in this room.",
   TOO_MANY_ROOMS: "You've made a lot of rooms. Try again in an hour.",
+  NOT_HOST: 'Only the host can do that.',
+  INVALID_GAME: "That game isn't available.",
+  GAME_IN_PROGRESS: 'Finish the game first.',
   GUESTS_OFF: 'Guest sign-in is turned off for this app.',
   NOT_CONFIGURED: "This app isn't connected to its server yet.",
   UNKNOWN: "Couldn't reach the room. Check your connection and try again.",
@@ -100,6 +115,26 @@ export async function leaveRoom(roomId: string) {
   const { error } = await client().rpc('leave_room', { p_room_id: roomId })
   if (error) throw toRoomError(error)
 }
+
+// Host controls. The server checks that the caller really is the host.
+async function hostAction(call: () => PromiseLike<{ error: unknown }>) {
+  await ensureSession()
+  const { error } = await call()
+  if (error) throw toRoomError(error)
+}
+
+export const startGame = (roomId: string, game: GameType) =>
+  hostAction(() => client().rpc('start_game', { p_room_id: roomId, p_game: game }))
+
+export const advanceGame = (roomId: string, game: Game) =>
+  hostAction(() => client().rpc('advance_game', { p_room_id: roomId, p_round: game.round, p_phase: game.phase }))
+
+export const endGame = (roomId: string) => hostAction(() => client().rpc('end_game', { p_room_id: roomId }))
+
+export const returnToLobby = (roomId: string) =>
+  hostAction(() => client().rpc('return_to_lobby', { p_room_id: roomId }))
+
+export const resetScores = (roomId: string) => hostAction(() => client().rpc('reset_scores', { p_room_id: roomId }))
 
 export function subscribeToRoom(roomId: string, onChange: () => void) {
   let stop = () => {}

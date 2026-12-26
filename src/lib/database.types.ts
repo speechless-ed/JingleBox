@@ -14,6 +14,54 @@ export type Database = {
   }
   public: {
     Tables: {
+      game_sessions: {
+        Row: {
+          current_round: number
+          ended_at: string | null
+          game_type: string
+          id: string
+          room_id: string
+          round_ends_at: string | null
+          round_started_at: string
+          started_at: string
+          status: string
+          total_rounds: number
+        }
+        ComputedFields: never
+        Insert: {
+          current_round?: number
+          ended_at?: string | null
+          game_type: string
+          id?: string
+          room_id: string
+          round_ends_at?: string | null
+          round_started_at?: string
+          started_at?: string
+          status?: string
+          total_rounds?: number
+        }
+        Update: {
+          current_round?: number
+          ended_at?: string | null
+          game_type?: string
+          id?: string
+          room_id?: string
+          round_ends_at?: string | null
+          round_started_at?: string
+          started_at?: string
+          status?: string
+          total_rounds?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_sessions_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       players: {
         Row: {
           display_name: string
@@ -103,13 +151,24 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      advance_game: {
+        Args: { p_phase: string; p_room_id: string; p_round: number }
+        Returns: undefined
+      }
       create_room: { Args: { p_display_name: string }; Returns: string }
+      end_game: { Args: { p_room_id: string }; Returns: undefined }
       get_room_state: { Args: { p_room_id: string }; Returns: Json }
       join_room: {
         Args: { p_code: string; p_display_name: string }
         Returns: string
       }
       leave_room: { Args: { p_room_id: string }; Returns: undefined }
+      reset_scores: { Args: { p_room_id: string }; Returns: undefined }
+      return_to_lobby: { Args: { p_room_id: string }; Returns: undefined }
+      start_game: {
+        Args: { p_game: string; p_room_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

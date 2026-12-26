@@ -38,8 +38,9 @@ npm run build
 ## Rooms
 
 - Turn on **anonymous sign-ins** in the Supabase dashboard (Authentication), or nobody can create or join.
-- The migration in `supabase/migrations` is already applied to the project. For a new Supabase project, run it in the SQL editor.
-- Clients can't write to tables. They call `create_room`, `join_room`, `get_room_state` and `leave_room`, which check who is calling.
+- The migrations in `supabase/migrations` are already applied to the project. For a new Supabase project, run them in order in the SQL editor.
+- Clients can't write to tables. They call database functions, which check who is calling. Host-only ones (start, advance, end, back to lobby, reset scores) refuse everyone else.
+- If the host is away for 30 seconds, the longest-connected player becomes host.
 - One browser is one player. To try several players on one computer, use different browsers or private windows.
 
 ## Environment variables
@@ -50,7 +51,7 @@ npm run build
 
 1. Foundation: built
 2. Room system: built
-3. Game infrastructure
+3. Game infrastructure: built
 4. Guess the Emoji
 5. Christmas Hot Takes
 6. Polish and deployment

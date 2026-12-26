@@ -1,12 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { getRoomState, subscribeToRoom, toRoomError, type RoomError, type RoomState } from '../lib/rooms'
 
-const REFRESH_MS = 5000
+const LOBBY_REFRESH_MS = 5000
+const GAME_REFRESH_MS = 2000
 
 /** The database is the source of truth: live events and the timer both just re-read it. */
 export function useRoom(roomId: string) {
   const [state, setState] = useState<RoomState | null>(null)
   const [error, setError] = useState<RoomError | null>(null)
+  // How far this phone's clock is from the server's, so every countdown agrees.
+  const [clockOffset, setClockOffset] = useState(0)
+  const refreshRef = useRef<() => void>(() => {})
+  const playing = state?.room.status === 'playing'
 
   useEffect(() => {
     let active = true
@@ -23,6 +28,7 @@ export function useRoom(roomId: string) {
         const next = await getRoomState(roomId)
         if (active) {
           setState(next)
+          setClockOffset(Date.parse(next.serverNow) - Date.now())
           setError(null)
         }
       } catch (cause) {
@@ -40,18 +46,25 @@ export function useRoom(roomId: string) {
       if (document.visibilityState === 'visible') void refresh()
     }
 
+    refreshRef.current = () => void refresh()
     void refresh()
     const unsubscribe = subscribeToRoom(roomId, () => void refresh())
-    const timer = window.setInterval(() => void refresh(), REFRESH_MS)
     document.addEventListener('visibilitychange', onVisible)
 
     return () => {
       active = false
+      refreshRef.current = () => {}
       unsubscribe()
-      window.clearInterval(timer)
       document.removeEventListener('visibilitychange', onVisible)
     }
   }, [roomId])
 
-  return { state, error }
+  useEffect(() => {
+    const timer = window.setInterval(() => refreshRef.current(), playing ? GAME_REFRESH_MS : LOBBY_REFRESH_MS)
+    return () => window.clearInterval(timer)
+  }, [playing])
+
+  const refresh = useCallback(() => refreshRef.current(), [])
+
+  return { state, error, clockOffset, refresh }
 }

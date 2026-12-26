@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { LandingPage } from './pages/LandingPage'
-import { LobbyPage } from './pages/LobbyPage'
 import { RoomFormPage } from './pages/RoomFormPage'
+import { RoomPage } from './pages/RoomPage'
 import { CODE_LENGTH, leaveRoom, normalizeCode } from './lib/rooms'
 import { readRoomId, saveRoomId } from './lib/storage'
 
@@ -65,7 +65,7 @@ export default function App() {
     case 'join':
       return <RoomFormPage key="join" mode="join" initialCode={screen.code} onBack={goHome} onEntered={enterRoom} />
     case 'lobby':
-      return <LobbyPage roomId={screen.roomId} onExit={exitRoom} />
+      return <RoomPage roomId={screen.roomId} onExit={exitRoom} />
     default:
       return <LandingPage onCreate={() => open({ name: 'create' })} onJoin={() => open({ name: 'join', code: '' })} />
   }
