@@ -1,0 +1,35 @@
+-- Thirty Agree/Disagree statements from the team. Nothing secret here: Hot Takes have no right answer.
+insert into public.questions (game_type, prompt, options)
+select 'hot_takes', statement, jsonb_build_array('Agree', 'Disagree') from unnest(array[
+  'Christmas jollof tastes better than party jollof.',
+  'Christmas is more enjoyable when you spend it in your hometown.',
+  'You don''t need new clothes to enjoy Christmas.',
+  'Christmas without a family gathering doesn''t feel like Christmas.',
+  'Sobolo deserves a permanent place at every Christmas celebration.',
+  'The best part of Christmas is the food, not the gifts.',
+  'Travelling during Christmas is more stressful than enjoyable.',
+  'Christmas in Accra is overrated.',
+  'Christmas beach outings are better than house parties.',
+  'Detty December has become bigger than Christmas itself.',
+  'Fried rice is better than jollof at Christmas.',
+  'Chicken is the most important part of a Christmas meal.',
+  'Christmas food tastes better the following day.',
+  'Everyone should contribute something to the Christmas meal.',
+  'Christmas hampers are better gifts than cash.',
+  'Homemade Christmas food beats restaurant food.',
+  'You can celebrate Christmas properly without a Christmas tree.',
+  'Christmas decorations should go up from November.',
+  'Christmas songs should only be played in December.',
+  'A Christmas celebration without music is incomplete.',
+  'Playing the same Christmas songs every year is getting boring.',
+  'Christmas parties are better than family gatherings.',
+  'A good DJ can save a boring Christmas party.',
+  'Fireworks make Christmas celebrations more exciting.',
+  'Christmas is more fun with friends than with family.',
+  'You should be allowed to skip family gatherings without feeling guilty.',
+  'Giving gifts is more satisfying than receiving them.',
+  'Children enjoy Christmas more than adults.',
+  'Christmas is mostly about social pressure to spend money.',
+  'The best Christmas gift is simply spending time with people you care about.'
+]) as statement
+on conflict (game_type, prompt) do nothing;

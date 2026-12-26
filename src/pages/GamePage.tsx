@@ -73,6 +73,7 @@ export function GamePage({ state, game, clockOffset, refresh }: GamePageProps) {
               game={game}
               question={question}
               playerCount={players.length}
+              clockOffset={clockOffset}
               refresh={refresh}
             />
           )}

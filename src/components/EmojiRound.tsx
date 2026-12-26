@@ -20,11 +20,12 @@ export function EmojiRound({ roomId, me, game, question, players, clockOffset, r
   const [tapped, setTapped] = useState<number | null>(null)
   const { reveal, round } = game
   const open = game.phase === 'question'
-  // Shows the tap at once; the server's record takes over as soon as it arrives.
-  const choice = game.myAnswer ?? tapped
+  // While the round is open your latest tap shows at once; after that, only the server's record counts.
+  const choice = open ? (tapped ?? game.myAnswer) : game.myAnswer
   const answered = players.filter((player) => game.answered.includes(player.id)).length
 
   const answer = (option: number) => {
+    if (option === choice) return
     setTapped(option)
     void run(async () => {
       try {
@@ -42,7 +43,7 @@ export function EmojiRound({ roomId, me, game, question, players, clockOffset, r
     if (points === undefined) status = "You didn't answer this one."
     else status = points > 0 ? `Correct! +${points} points` : 'Not this one. No points.'
   } else if (choice !== null) {
-    status = `Locked in. ${answered} of ${players.length} answered.`
+    status = `${answered} of ${players.length} answered. You can change until time runs out; speed counts from your last pick.`
   } else if (answered > 0) {
     status = `Pick one. ${answered} of ${players.length} answered.`
   }
@@ -66,14 +67,14 @@ export function EmojiRound({ roomId, me, game, question, players, clockOffset, r
           if (correct) look = 'border-accent bg-surface-secondary ring-2 ring-accent'
           else if (wrong) look = 'border-primary-edge bg-primary-strong'
           else if (mine) look = 'border-accent bg-surface-secondary ring-2 ring-accent-soft'
-          else if (reveal || choice !== null) look += ' opacity-60'
+          else if (reveal) look += ' opacity-60'
 
           return (
             <li key={option}>
               <button
                 type="button"
                 aria-pressed={mine}
-                disabled={!open || busy || choice !== null}
+                disabled={!open || busy}
                 onClick={() => answer(index)}
                 className={`flex min-h-14 w-full items-center gap-2 rounded-lg border px-3 py-2 text-left transition-colors enabled:cursor-pointer enabled:hover:bg-surface-secondary ${look}`}
               >

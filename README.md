@@ -10,7 +10,7 @@ A mobile-first, real-time Christmas party web app. One person creates a room, fr
 
 - Create a room and share a 6-character code or an invite link (up to 12 players).
 - **Guess the Emoji:** eight timed questions; faster right answers score more.
-- **Christmas Hot Takes:** eight this-or-that votes with live percentages.
+- **Christmas Hot Takes:** eight quick votes (agree or disagree, this or that) with live percentages.
 - Follow one running leaderboard across both games and crown a Christmas Champion.
 - Refresh, lose signal or join late without losing your place. If the host disappears, someone else takes over.
 
@@ -84,8 +84,9 @@ Never use the service-role (secret) key in this app.
 
 ## Game rules
 
-- **Guess the Emoji:** 20 seconds per question. A right answer is worth 100 points plus up to 50 for speed. Questions the room hasn't seen come first.
-- **Christmas Hot Takes:** no timer; the host closes each vote. Voting earns 10 points, plus 10 for being on the more popular side (both sides in a tie). Nobody sees who voted for what.
+- **Both games:** 20 seconds per question. You can change your pick until time runs out, and only the last one counts. Questions the room hasn't seen come first.
+- **Guess the Emoji:** a right answer is worth 100 points plus up to 50 for speed, timed from your last pick.
+- **Christmas Hot Takes:** two to four choices. Voting earns 10 points, plus 10 for picking the most popular choice (all of them in a tie). Nobody sees who voted for what.
 - **Leaderboard:** totals carry across games until the host resets them. Ties share a place.
 - **Host handover:** after 60 seconds away, the longest-connected player becomes host.
 

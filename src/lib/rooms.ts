@@ -52,7 +52,6 @@ const messages = {
   INVALID_GAME: "That game isn't available.",
   GAME_IN_PROGRESS: 'Finish the game first.',
   ROUND_CLOSED: 'That round has already closed.',
-  ALREADY_ANSWERED: "You've already answered this one.",
   INVALID_ANSWER: "That isn't one of the choices.",
   NO_QUESTIONS: "The questions for this game haven't been loaded yet.",
   GUESTS_OFF: 'Guest sign-in is turned off for this app.',
