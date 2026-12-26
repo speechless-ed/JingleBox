@@ -1,7 +1,14 @@
 import type { Player } from '../lib/rooms'
 import { Avatar } from './ui/Avatar'
 
-export function PlayerGrid({ players, me }: { players: Player[]; me: string }) {
+type PlayerGridProps = {
+  players: Player[]
+  me: string
+  /** A short line about this round, keyed by player id. */
+  notes?: Record<string, string>
+}
+
+export function PlayerGrid({ players, me, notes }: PlayerGridProps) {
   const showScores = players.some((player) => player.score > 0)
 
   return (
@@ -18,6 +25,7 @@ export function PlayerGrid({ players, me }: { players: Player[]; me: string }) {
               .join(' · ')}
           </span>
           {showScores && <span className="text-xs font-semibold text-accent">{player.score} pts</span>}
+          {notes?.[player.id] && <span className="text-xs text-accent-soft">{notes[player.id]}</span>}
         </li>
       ))}
     </ul>

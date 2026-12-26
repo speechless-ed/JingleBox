@@ -25,7 +25,7 @@ export function Countdown({ endsAt, clockOffset, onExpire }: CountdownProps) {
   }, [expired, onExpire])
 
   return (
-    <p role="timer" aria-label="Seconds left" className="font-display text-6xl font-bold text-accent tabular-nums">
+    <p role="timer" aria-label="Seconds left" className="font-display text-4xl font-bold text-accent tabular-nums">
       {seconds}
     </p>
   )

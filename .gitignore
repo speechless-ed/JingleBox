@@ -7,3 +7,5 @@ dist
 .DS_Store
 .vercel
 .env.local
+# Question files that contain the answers. This repository is public.
+supabase/private/

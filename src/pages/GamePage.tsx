@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Countdown } from '../components/Countdown'
+import { EmojiRound } from '../components/EmojiRound'
 import { PlayerGrid } from '../components/PlayerGrid'
 import { Button } from '../components/ui/Button'
 import { GlassCard } from '../components/ui/GlassCard'
@@ -14,7 +15,7 @@ type GamePageProps = {
   refresh: () => void
 }
 
-/** The round frame both games share. Questions and votes plug into it in later stages. */
+/** The round frame both games share. Votes plug into it in a later stage. */
 export function GamePage({ state, game, clockOffset, refresh }: GamePageProps) {
   const { room, players, me } = state
   const { busy, problem, run } = useAction(refresh)
@@ -28,6 +29,14 @@ export function GamePage({ state, game, clockOffset, refresh }: GamePageProps) {
   const finished = game.phase === 'finished'
   const lastRound = game.round === game.totalRounds
   const unit = game.type === 'emoji' ? 'Question' : 'Vote'
+  const question = finished ? null : game.question
+
+  const notes: Record<string, string> = {}
+  if (question && game.reveal) {
+    for (const [id, points] of Object.entries(game.reveal.points)) notes[id] = `+${points}`
+  } else if (question) {
+    for (const id of game.answered) notes[id] = 'Answered'
+  }
 
   return (
     <>
@@ -39,27 +48,47 @@ export function GamePage({ state, game, clockOffset, refresh }: GamePageProps) {
         </p>
       </div>
 
-      <GlassCard className="flex min-h-48 flex-col items-center justify-center gap-3 text-center" aria-live="polite">
-        {game.phase === 'question' && (
-          <>
-            {game.endsAt && <Countdown endsAt={game.endsAt} clockOffset={clockOffset} onExpire={refresh} />}
-            <h2 className="font-display text-xl font-semibold">Round {game.round} is open</h2>
-            <p className="text-sm text-muted">The questions arrive in a later update.</p>
-          </>
-        )}
-        {game.phase === 'results' && (
-          <>
-            <h2 className="font-display text-xl font-semibold">Round {game.round} is closed</h2>
-            <p className="text-sm text-muted">Waiting for {isHost ? 'you' : hostName} to continue.</p>
-          </>
-        )}
-        {finished && (
-          <>
-            <h2 className="font-display text-3xl font-bold text-accent">Game over</h2>
-            <p className="text-sm text-muted">Thanks for playing.</p>
-          </>
-        )}
-      </GlassCard>
+      {question ? (
+        <>
+          <EmojiRound
+            key={`${game.round}:${question.prompt}`}
+            roomId={room.id}
+            me={me}
+            game={game}
+            question={question}
+            players={players}
+            clockOffset={clockOffset}
+            refresh={refresh}
+          />
+          {game.phase === 'results' && !isHost && (
+            <p className="text-center text-sm text-muted">Waiting for {hostName} to continue.</p>
+          )}
+        </>
+      ) : (
+        <GlassCard className="flex min-h-48 flex-col items-center justify-center gap-3 text-center" aria-live="polite">
+          {game.phase === 'question' && (
+            <>
+              {game.endsAt && <Countdown endsAt={game.endsAt} clockOffset={clockOffset} onExpire={refresh} />}
+              <h2 className="font-display text-xl font-semibold">Round {game.round} is open</h2>
+              <p className="text-sm text-muted">The votes arrive in a later update.</p>
+            </>
+          )}
+          {game.phase === 'results' && (
+            <>
+              <h2 className="font-display text-xl font-semibold">Round {game.round} is closed</h2>
+              <p className="text-sm text-muted">Waiting for {isHost ? 'you' : hostName} to continue.</p>
+            </>
+          )}
+          {finished && (
+            <>
+              <h2 className="font-display text-3xl font-bold text-accent">Game over</h2>
+              <p className="text-sm text-muted">
+                {game.type === 'emoji' ? 'Final scores are below.' : 'Thanks for playing.'}
+              </p>
+            </>
+          )}
+        </GlassCard>
+      )}
 
       {problem && (
         <p role="alert" className="text-center text-sm text-accent-soft">
@@ -76,6 +105,8 @@ export function GamePage({ state, game, clockOffset, refresh }: GamePageProps) {
           ) : (
             <>
               <Button
+                // While answers are open, the answer buttons are the main thing on screen.
+                variant={game.phase === 'question' ? 'secondary' : 'primary'}
                 onClick={() => {
                   setConfirmFor('')
                   void run(() => advanceGame(room.id, game))
@@ -101,7 +132,7 @@ export function GamePage({ state, game, clockOffset, refresh }: GamePageProps) {
       )}
 
       <section aria-label="Players" className="pt-2">
-        <PlayerGrid players={players} me={me} />
+        <PlayerGrid players={players} me={me} notes={notes} />
       </section>
     </>
   )

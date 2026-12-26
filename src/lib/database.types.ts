@@ -14,15 +14,63 @@ export type Database = {
   }
   public: {
     Tables: {
+      answers: {
+        Row: {
+          answer: number
+          id: string
+          player_id: string
+          points_awarded: number
+          round_number: number
+          session_id: string
+          submitted_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer: number
+          id?: string
+          player_id: string
+          points_awarded?: number
+          round_number: number
+          session_id: string
+          submitted_at?: string
+        }
+        Update: {
+          answer?: number
+          id?: string
+          player_id?: string
+          points_awarded?: number
+          round_number?: number
+          session_id?: string
+          submitted_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "answers_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "answers_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "game_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       game_sessions: {
         Row: {
           current_round: number
           ended_at: string | null
           game_type: string
           id: string
+          question_ids: string[]
           room_id: string
           round_ends_at: string | null
           round_started_at: string
+          scored_round: number
           started_at: string
           status: string
           total_rounds: number
@@ -33,9 +81,11 @@ export type Database = {
           ended_at?: string | null
           game_type: string
           id?: string
+          question_ids?: string[]
           room_id: string
           round_ends_at?: string | null
           round_started_at?: string
+          scored_round?: number
           started_at?: string
           status?: string
           total_rounds?: number
@@ -45,9 +95,11 @@ export type Database = {
           ended_at?: string | null
           game_type?: string
           id?: string
+          question_ids?: string[]
           room_id?: string
           round_ends_at?: string | null
           round_started_at?: string
+          scored_round?: number
           started_at?: string
           status?: string
           total_rounds?: number
@@ -103,6 +155,28 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      questions: {
+        Row: {
+          game_type: string
+          id: string
+          options: NonNullable<Json>
+          prompt: string
+        }
+        ComputedFields: never
+        Insert: {
+          game_type: string
+          id?: string
+          options: NonNullable<Json>
+          prompt: string
+        }
+        Update: {
+          game_type?: string
+          id?: string
+          options?: NonNullable<Json>
+          prompt?: string
+        }
+        Relationships: []
       }
       rooms: {
         Row: {
@@ -167,6 +241,10 @@ export type Database = {
       return_to_lobby: { Args: { p_room_id: string }; Returns: undefined }
       start_game: {
         Args: { p_game: string; p_room_id: string }
+        Returns: undefined
+      }
+      submit_answer: {
+        Args: { p_option: number; p_room_id: string; p_round: number }
         Returns: undefined
       }
     }

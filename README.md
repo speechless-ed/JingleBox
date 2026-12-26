@@ -43,6 +43,13 @@ npm run build
 - If the host is away for 30 seconds, the longest-connected player becomes host.
 - One browser is one player. To try several players on one computer, use different browsers or private windows.
 
+## Guess the Emoji
+
+- Eight questions per game, picked at random, preferring ones the room hasn't seen. 20 seconds each.
+- A right answer is worth 100 points plus up to 50 for speed (`50 × seconds left ÷ 20`, rounded down). The server works this out; the app never sends a score.
+- Totals update when a question closes. Ending the game mid-question drops that question.
+- **The questions are not in this repository**, because it is public and the file holds the answers. The live Supabase project already has them. For a new project, run the team's `emoji-questions-answer-key.sql` in the SQL editor after the migrations (keep it in `supabase/private/`, which Git ignores). At least 8 questions are needed to start a game.
+
 ## Environment variables
 
 `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. The publishable key is safe in the browser once Row Level Security is on. Never use the service-role (secret) key in this app. On Vercel, add both in the project's environment settings.
@@ -52,6 +59,6 @@ npm run build
 1. Foundation: built
 2. Room system: built
 3. Game infrastructure: built
-4. Guess the Emoji
+4. Guess the Emoji: built
 5. Christmas Hot Takes
 6. Polish and deployment
