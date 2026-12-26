@@ -220,6 +220,52 @@ export type Database = {
           },
         ]
       }
+      votes: {
+        Row: {
+          id: string
+          option: number
+          player_id: string
+          points_awarded: number
+          round_number: number
+          session_id: string
+          submitted_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          option: number
+          player_id: string
+          points_awarded?: number
+          round_number: number
+          session_id: string
+          submitted_at?: string
+        }
+        Update: {
+          id?: string
+          option?: number
+          player_id?: string
+          points_awarded?: number
+          round_number?: number
+          session_id?: string
+          submitted_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "votes_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "players"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "votes_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "game_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -244,6 +290,10 @@ export type Database = {
         Returns: undefined
       }
       submit_answer: {
+        Args: { p_option: number; p_room_id: string; p_round: number }
+        Returns: undefined
+      }
+      submit_vote: {
         Args: { p_option: number; p_room_id: string; p_round: number }
         Returns: undefined
       }
@@ -379,3 +429,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+

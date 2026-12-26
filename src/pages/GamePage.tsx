@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Countdown } from '../components/Countdown'
 import { EmojiRound } from '../components/EmojiRound'
+import { HotTakeRound } from '../components/HotTakeRound'
 import { PlayerGrid } from '../components/PlayerGrid'
 import { Button } from '../components/ui/Button'
 import { GlassCard } from '../components/ui/GlassCard'
@@ -15,7 +15,7 @@ type GamePageProps = {
   refresh: () => void
 }
 
-/** The round frame both games share. Votes plug into it in a later stage. */
+/** The frame both games share: title, the round itself, host controls and players. */
 export function GamePage({ state, game, clockOffset, refresh }: GamePageProps) {
   const { room, players, me } = state
   const { busy, problem, run } = useAction(refresh)
@@ -50,42 +50,44 @@ export function GamePage({ state, game, clockOffset, refresh }: GamePageProps) {
 
       {question ? (
         <>
-          <EmojiRound
-            key={`${game.round}:${question.prompt}`}
-            roomId={room.id}
-            me={me}
-            game={game}
-            question={question}
-            players={players}
-            clockOffset={clockOffset}
-            refresh={refresh}
-          />
+          {game.type === 'emoji' ? (
+            <EmojiRound
+              key={`${game.round}:${question.prompt}`}
+              roomId={room.id}
+              me={me}
+              game={game}
+              question={question}
+              players={players}
+              clockOffset={clockOffset}
+              refresh={refresh}
+            />
+          ) : (
+            <HotTakeRound
+              key={`${game.round}:${question.prompt}`}
+              roomId={room.id}
+              me={me}
+              game={game}
+              question={question}
+              playerCount={players.length}
+              refresh={refresh}
+            />
+          )}
           {game.phase === 'results' && !isHost && (
             <p className="text-center text-sm text-muted">Waiting for {hostName} to continue.</p>
           )}
         </>
       ) : (
         <GlassCard className="flex min-h-48 flex-col items-center justify-center gap-3 text-center" aria-live="polite">
-          {game.phase === 'question' && (
-            <>
-              {game.endsAt && <Countdown endsAt={game.endsAt} clockOffset={clockOffset} onExpire={refresh} />}
-              <h2 className="font-display text-xl font-semibold">Round {game.round} is open</h2>
-              <p className="text-sm text-muted">The votes arrive in a later update.</p>
-            </>
-          )}
-          {game.phase === 'results' && (
-            <>
-              <h2 className="font-display text-xl font-semibold">Round {game.round} is closed</h2>
-              <p className="text-sm text-muted">Waiting for {isHost ? 'you' : hostName} to continue.</p>
-            </>
-          )}
-          {finished && (
+          {finished ? (
             <>
               <h2 className="font-display text-3xl font-bold text-accent">Game over</h2>
-              <p className="text-sm text-muted">
-                {game.type === 'emoji' ? 'Final scores are below.' : 'Thanks for playing.'}
-              </p>
+              <p className="text-sm text-muted">Final scores are below.</p>
             </>
+          ) : (
+            <p className="text-sm text-muted">
+              There's no question for this round.{' '}
+              {isHost ? 'End the game and start a new one.' : `Waiting for ${hostName}.`}
+            </p>
           )}
         </GlassCard>
       )}

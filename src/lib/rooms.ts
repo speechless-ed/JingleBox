@@ -17,7 +17,7 @@ export type GameType = 'emoji' | 'hot_takes'
 export type Question = { prompt: string; options: string[] }
 
 /** Sent only once a round has closed. `picks` counts the players per option. */
-export type Reveal = { correct: number; picks: number[]; points: Record<string, number> }
+export type Reveal = { correct: number | null; picks: number[]; points: Record<string, number> }
 
 export type Game = {
   type: GameType
@@ -28,6 +28,7 @@ export type Game = {
   question: Question | null
   myAnswer: number | null
   answered: string[]
+  voteCount: number
   reveal: Reveal | null
 }
 
@@ -50,7 +51,7 @@ const messages = {
   NOT_HOST: 'Only the host can do that.',
   INVALID_GAME: "That game isn't available.",
   GAME_IN_PROGRESS: 'Finish the game first.',
-  ROUND_CLOSED: "Time's up for that question.",
+  ROUND_CLOSED: 'That round has already closed.',
   ALREADY_ANSWERED: "You've already answered this one.",
   INVALID_ANSWER: "That isn't one of the choices.",
   NO_QUESTIONS: "The questions for this game haven't been loaded yet.",
@@ -138,6 +139,9 @@ async function roomAction(call: () => PromiseLike<{ error: unknown }>) {
 /** The server decides whether it was right and how many points it earns. */
 export const submitAnswer = (roomId: string, round: number, option: number) =>
   roomAction(() => client().rpc('submit_answer', { p_room_id: roomId, p_round: round, p_option: option }))
+
+export const submitVote = (roomId: string, round: number, option: number) =>
+  roomAction(() => client().rpc('submit_vote', { p_room_id: roomId, p_round: round, p_option: option }))
 
 // Host controls. The server checks that the caller really is the host.
 export const startGame = (roomId: string, game: GameType) =>
