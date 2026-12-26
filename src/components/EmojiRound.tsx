@@ -48,7 +48,7 @@ export function EmojiRound({ roomId, me, game, question, players, clockOffset, r
   }
 
   return (
-    <GlassCard className="flex flex-col gap-3 text-center">
+    <GlassCard className="flex animate-rise flex-col gap-3 text-center">
       {open && game.endsAt && <Countdown endsAt={game.endsAt} clockOffset={clockOffset} onExpire={refresh} />}
       <h2 className="py-1 text-[clamp(2rem,11vw,3rem)] leading-tight break-words">{question.prompt}</h2>
       <p role="status" className={reveal ? 'font-display text-lg font-semibold text-accent' : 'text-sm text-muted'}>

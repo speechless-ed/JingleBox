@@ -19,6 +19,22 @@
 
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+
+  --animate-snow: snow 9s linear infinite;
+  --animate-rise: rise var(--transition-slow) both;
+
+  @keyframes snow {
+    to {
+      transform: translate3d(24px, 105vh, 0);
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
 }
 
 @layer base {

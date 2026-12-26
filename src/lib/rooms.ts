@@ -56,6 +56,7 @@ const messages = {
   INVALID_ANSWER: "That isn't one of the choices.",
   NO_QUESTIONS: "The questions for this game haven't been loaded yet.",
   GUESTS_OFF: 'Guest sign-in is turned off for this app.',
+  TOO_MANY_SIGNINS: 'Too many new players from this network just now. Wait a few minutes and try again.',
   NOT_CONFIGURED: "This app isn't connected to its server yet.",
   UNKNOWN: "Couldn't reach the room. Check your connection and try again.",
 }
@@ -75,6 +76,7 @@ export function toRoomError(error: unknown): RoomError {
   if (error instanceof RoomError) return error
   const { message, code } = (error ?? {}) as { message?: string; code?: string }
   if (code === 'anonymous_provider_disabled') return new RoomError('GUESTS_OFF')
+  if (code === 'over_request_rate_limit') return new RoomError('TOO_MANY_SIGNINS')
   return new RoomError(message && message in messages ? (message as RoomErrorCode) : 'UNKNOWN')
 }
 

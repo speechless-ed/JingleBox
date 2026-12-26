@@ -1,5 +1,6 @@
 import { Copy, Share2 } from 'lucide-react'
 import { useState } from 'react'
+import { Leaderboard } from '../components/Leaderboard'
 import { PlayerGrid } from '../components/PlayerGrid'
 import { Button } from '../components/ui/Button'
 import { GameCard } from '../components/ui/GameCard'
@@ -70,7 +71,8 @@ export function LobbyPage({ state, refresh }: LobbyPageProps) {
           </h2>
           <span className="text-sm text-muted">{online} online</span>
         </div>
-        <PlayerGrid players={players} me={me} />
+        {/* Once anyone has points, the player list doubles as the leaderboard. */}
+        {hasScores ? <Leaderboard players={players} me={me} /> : <PlayerGrid players={players} me={me} />}
       </section>
 
       <section aria-label="Games" className="flex flex-col gap-3">

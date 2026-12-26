@@ -1,6 +1,7 @@
 import { Gift, Megaphone, Smile, Users } from 'lucide-react'
 import gift from '../assets/gift.png'
 import { BrandMark } from '../components/BrandMark'
+import { Snowfall } from '../components/Snowfall'
 import { Button } from '../components/ui/Button'
 import { GameCard } from '../components/ui/GameCard'
 
@@ -16,6 +17,7 @@ type LandingPageProps = { onCreate: () => void; onJoin: () => void }
 export function LandingPage({ onCreate, onJoin }: LandingPageProps) {
   return (
     <div className="flex min-h-dvh flex-col">
+      <Snowfall />
       <header className="mx-auto flex w-full max-w-6xl items-center gap-2.5 px-5 py-4">
         <BrandMark />
       </header>

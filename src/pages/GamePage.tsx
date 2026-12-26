@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import { Champion } from '../components/Champion'
 import { EmojiRound } from '../components/EmojiRound'
 import { HotTakeRound } from '../components/HotTakeRound'
+import { Leaderboard } from '../components/Leaderboard'
 import { PlayerGrid } from '../components/PlayerGrid'
 import { Button } from '../components/ui/Button'
 import { GlassCard } from '../components/ui/GlassCard'
@@ -30,6 +32,8 @@ export function GamePage({ state, game, clockOffset, refresh }: GamePageProps) {
   const lastRound = game.round === game.totalRounds
   const unit = game.type === 'emoji' ? 'Question' : 'Vote'
   const question = finished ? null : game.question
+  // Positions stay still while a round is open; the ranking appears once points are in.
+  const ranked = finished || game.phase === 'results'
 
   const notes: Record<string, string> = {}
   if (question && game.reveal) {
@@ -77,19 +81,14 @@ export function GamePage({ state, game, clockOffset, refresh }: GamePageProps) {
           )}
         </>
       ) : (
-        <GlassCard className="flex min-h-48 flex-col items-center justify-center gap-3 text-center" aria-live="polite">
-          {finished ? (
-            <>
-              <h2 className="font-display text-3xl font-bold text-accent">Game over</h2>
-              <p className="text-sm text-muted">Final scores are below.</p>
-            </>
-          ) : (
-            <p className="text-sm text-muted">
-              There's no question for this round.{' '}
-              {isHost ? 'End the game and start a new one.' : `Waiting for ${hostName}.`}
-            </p>
-          )}
-        </GlassCard>
+        finished ? (
+          <Champion players={players} me={me} />
+        ) : (
+          <GlassCard className="text-center text-sm text-muted">
+            There's no question for this round.{' '}
+            {isHost ? 'End the game and start a new one.' : `Waiting for ${hostName}.`}
+          </GlassCard>
+        )
       )}
 
       {problem && (
@@ -133,8 +132,15 @@ export function GamePage({ state, game, clockOffset, refresh }: GamePageProps) {
         finished && <p className="text-center text-sm text-muted">Waiting for {hostName} to return to the lobby.</p>
       )}
 
-      <section aria-label="Players" className="pt-2">
-        <PlayerGrid players={players} me={me} notes={notes} />
+      <section aria-label="Players" className="flex flex-col gap-3 pt-2">
+        {ranked ? (
+          <>
+            <h2 className="font-display text-lg font-semibold">Leaderboard</h2>
+            <Leaderboard players={players} me={me} gained={notes} />
+          </>
+        ) : (
+          <PlayerGrid players={players} me={me} notes={notes} />
+        )}
       </section>
     </>
   )

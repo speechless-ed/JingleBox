@@ -54,7 +54,7 @@ export function HotTakeRound({ roomId, me, game, question, playerCount, refresh 
   }
 
   return (
-    <GlassCard className="flex flex-col gap-3 text-center">
+    <GlassCard className="flex animate-rise flex-col gap-3 text-center">
       <h2 className="py-2 font-display text-2xl font-semibold text-balance">{question.prompt}</h2>
       <p role="status" className={reveal ? 'font-display text-lg font-semibold text-accent' : 'text-sm text-muted'}>
         {status}

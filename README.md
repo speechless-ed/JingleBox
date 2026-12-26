@@ -1,22 +1,55 @@
 # JingleBox
 
-One link. One room. Everyone plays.
+**One link. One room. Everyone plays.**
 
-A mobile-first, real-time Christmas party web app built with React, Vite, TypeScript, Tailwind CSS and Supabase.
+A mobile-first, real-time Christmas party web app. One person creates a room, friends join on their own phones with a code or link, and everyone plays together. No accounts, no installs.
 
-## Run it
+**Live app:** _add your Vercel URL here_
+
+## What you can do
+
+- Create a room and share a 6-character code or an invite link (up to 12 players).
+- **Guess the Emoji:** eight timed questions; faster right answers score more.
+- **Christmas Hot Takes:** eight this-or-that votes with live percentages.
+- Follow one running leaderboard across both games and crown a Christmas Champion.
+- Refresh, lose signal or join late without losing your place. If the host disappears, someone else takes over.
+
+## Screenshots
+
+| Landing | Lobby | Guess the Emoji |
+|---|---|---|
+| ![Landing page](docs/screenshots/1-landing.png) | ![Lobby with five players](docs/screenshots/2-lobby.png) | ![A timed emoji question](docs/screenshots/3-emoji-question.png) |
+
+| Reveal | Champion | Hot Takes |
+|---|---|---|
+| ![Answer reveal and leaderboard](docs/screenshots/4-emoji-results.png) | ![Christmas Champion](docs/screenshots/5-champion.png) | ![Vote results](docs/screenshots/6-hot-takes-reveal.png) |
+
+The screenshots come from automated test runs with made-up players and demo questions.
+
+## Built with
+
+React, Vite, TypeScript, Tailwind CSS, Supabase (Postgres, anonymous auth, Row Level Security, Realtime) and Vercel.
+
+## How it stays fair
+
+- The app never writes to tables. Every action is a database function that checks who is calling.
+- Scores are calculated in the database. The browser never sends a score.
+- Correct answers live in a private schema and are only sent once a question has closed.
+- One answer or vote per player per round, enforced by the database.
+- Host actions (start, next, end, back to lobby, reset scores) are refused for everyone else.
+- Players can only read the room they are in.
+
+## Run it locally
 
 Needs Node 22.12 or newer.
 
 ```bash
 npm install
-cp .env.example .env.local   # skip if you already have .env.local; then fill in your Supabase values
+cp .env.example .env.local   # then fill in your Supabase values
 npm run dev
 ```
 
 To open it on your phone (same Wi-Fi): `npm run dev -- --host`, then visit the "Network" address it prints.
-
-## Check it
 
 ```bash
 npm run check:supabase   # confirms your Supabase URL and key work
@@ -24,48 +57,62 @@ npm run typecheck
 npm run build
 ```
 
-## Layout
+## Set up a new Supabase project
 
-| Path | What lives there |
-|---|---|
-| `src/styles/tokens.css` | Every brand colour, radius, shadow and timing |
-| `src/components/ui` | Button, GlassCard, Input, Avatar, GameCard |
-| `src/pages` | One file per screen |
-| `src/lib/supabase.ts` | The single Supabase client (`null` until env vars are set) |
-| `src/lib/rooms.ts` | Every call to the server about rooms |
-| `supabase/migrations` | The database: tables, security rules, server functions |
+The team's live project is already set up. For a fresh one:
 
-## Rooms
-
-- Turn on **anonymous sign-ins** in the Supabase dashboard (Authentication), or nobody can create or join.
-- The migrations in `supabase/migrations` are already applied to the project. For a new Supabase project, run them in order in the SQL editor.
-- Clients can't write to tables. They call database functions, which check who is calling. Host-only ones (start, advance, end, back to lobby, reset scores) refuse everyone else.
-- If the host is away for 60 seconds, the longest-connected player becomes host.
-- One browser is one player. To try several players on one computer, use different browsers or private windows.
-
-## Guess the Emoji
-
-- Eight questions per game, picked at random, preferring ones the room hasn't seen. 20 seconds each.
-- A right answer is worth 100 points plus up to 50 for speed (`50 × seconds left ÷ 20`, rounded down). The server works this out; the app never sends a score.
-- Totals update when a question closes. Ending the game mid-question drops that question.
-- **The questions are not in this repository**, because it is public and the file holds the answers. The live Supabase project already has them. For a new project, run the team's `emoji-questions-answer-key.sql` in the SQL editor after the migrations (keep it in `supabase/private/`, which Git ignores). At least 8 questions are needed to start a game.
-
-## Christmas Hot Takes
-
-- Eight two-choice questions per game, no timer. The host closes each vote.
-- One vote per player, which can't be changed. Until the reveal everyone sees only how many have voted.
-- The reveal shows percentages and vote counts, never who chose what. Voting earns 10 points, plus 10 more for the more popular side (both sides in a tie).
-- The questions are in `supabase/migrations`, so a new project gets them automatically.
+1. Turn on **anonymous sign-ins** (Authentication), or nobody can create or join a room.
+2. Run the files in `supabase/migrations` in the SQL editor, in filename order. They include the Hot Takes statements.
+3. Add the emoji questions. **They are not in this repository**, because it is public and the file holds the answers. Run the team's `emoji-questions-answer-key.sql` in the SQL editor (keep it in `supabase/private/`, which Git ignores). Guess the Emoji needs at least 8 questions.
+4. Copy the project URL and publishable key into `.env.local`.
 
 ## Environment variables
 
-`VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. The publishable key is safe in the browser once Row Level Security is on. Never use the service-role (secret) key in this app. On Vercel, add both in the project's environment settings.
+| Name | Value |
+|---|---|
+| `VITE_SUPABASE_URL` | Your Supabase project URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | The publishable key (safe in the browser with Row Level Security on) |
 
-## Stage status
+Never use the service-role (secret) key in this app.
 
-1. Foundation: built
-2. Room system: built
-3. Game infrastructure: built
-4. Guess the Emoji: built
-5. Christmas Hot Takes: built
-6. Polish and deployment
+## Deploy to Vercel
+
+1. In Vercel: **Add New → Project**, and import this GitHub repository.
+2. Keep the detected **Vite** preset (build `npm run build`, output `dist`).
+3. Add both environment variables above **before** the first deploy. They are baked in at build time, so redeploy after changing them.
+4. Deploy, then open the production URL in a private window to check that it loads without a Vercel login.
+
+## Game rules
+
+- **Guess the Emoji:** 20 seconds per question. A right answer is worth 100 points plus up to 50 for speed. Questions the room hasn't seen come first.
+- **Christmas Hot Takes:** no timer; the host closes each vote. Voting earns 10 points, plus 10 for being on the more popular side (both sides in a tie). Nobody sees who voted for what.
+- **Leaderboard:** totals carry across games until the host resets them. Ties share a place.
+- **Host handover:** after 60 seconds away, the longest-connected player becomes host.
+
+## Project layout
+
+| Path | What lives there |
+|---|---|
+| `src/styles/tokens.css` | Brand colours, radii, shadows and timing |
+| `src/components` | Game rounds, leaderboard, champion and shared UI |
+| `src/pages` | One file per screen |
+| `src/lib/rooms.ts` | Every call to the server |
+| `supabase/migrations` | Tables, security rules and server functions |
+
+## Known limitations
+
+- Supabase limits anonymous sign-ins to 30 per hour from one network by default, so a big group on one Wi-Fi can hit it. You can raise it under Authentication → Rate Limits.
+- Tested in automated Chromium browsers at phone sizes, not on iPhone Safari.
+- Rooms expire after 24 hours and are deleted when someone next creates a room. Anonymous user records are not cleaned up.
+- One browser is one player. To try several players on one computer, use different browsers or private windows.
+- Supabase pauses free projects after about a week of inactivity. Open the dashboard before a demo.
+
+## Team and process
+
+**Team contribution:** _add who did what_
+
+**AI tools used:** Claude (Anthropic) for planning, code, database design and testing. _Add any others the team used._
+
+**Most useful AI coding prompt:** _add the team's pick_
+
+Built in six approved stages: foundation, rooms, game sessions, Guess the Emoji, Christmas Hot Takes, polish.
