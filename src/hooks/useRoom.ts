@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { getRoomState, subscribeToRoom, toRoomError, type RoomError, type RoomState } from '../lib/rooms'
+import { getRoomState, isGone, subscribeToRoom, toRoomError, type RoomError, type RoomState } from '../lib/rooms'
 
 const LOBBY_REFRESH_MS = 5000
 const GAME_REFRESH_MS = 2000
@@ -17,6 +17,14 @@ export function useRoom(roomId: string) {
     let active = true
     let busy = false
     let again = false
+    let unsubscribe = () => {}
+
+    const stop = () => {
+      active = false
+      refreshRef.current = () => {}
+      unsubscribe()
+      document.removeEventListener('visibilitychange', onVisible)
+    }
 
     const refresh = async () => {
       if (busy) {
@@ -30,9 +38,14 @@ export function useRoom(roomId: string) {
           setState(next)
           setClockOffset(Date.parse(next.serverNow) - Date.now())
           setError(null)
+          if (next.room.status === 'closed') stop()
         }
       } catch (cause) {
-        if (active) setError(toRoomError(cause))
+        if (active) {
+          const failure = toRoomError(cause)
+          setError(failure)
+          if (isGone(failure)) stop()
+        }
       } finally {
         busy = false
         if (again && active) {
@@ -47,16 +60,11 @@ export function useRoom(roomId: string) {
     }
 
     refreshRef.current = () => void refresh()
-    void refresh()
-    const unsubscribe = subscribeToRoom(roomId, () => void refresh())
+    unsubscribe = subscribeToRoom(roomId, () => void refresh())
     document.addEventListener('visibilitychange', onVisible)
+    void refresh()
 
-    return () => {
-      active = false
-      refreshRef.current = () => {}
-      unsubscribe()
-      document.removeEventListener('visibilitychange', onVisible)
-    }
+    return stop
   }, [roomId])
 
   useEffect(() => {

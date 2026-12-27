@@ -4,7 +4,7 @@
 
 A mobile-first, real-time Christmas party web app. One person creates a room, friends join on their own phones with a code or link, and everyone plays together. No accounts, no installs.
 
-**Live app:** _add your Vercel URL here_
+**Live app:** https://jinglebox.vercel.app/
 
 ## What you can do
 
@@ -110,10 +110,6 @@ Never use the service-role (secret) key in this app.
 
 ## Team and process
 
-**Team contribution:** _add who did what_
-
-**AI tools used:** Claude (Anthropic) for planning, code, database design and testing. _Add any others the team used._
-
-**Most useful AI coding prompt:** _add the team's pick_
+**AI tools used:**ChatGPT (OpenAI) for Product planning, feature definition, UI/UX direction, technical guidance, prompt engineering and development support. Claude (Anthropic) Assisted with implementing application features, writing and refining code, database design ,debugging  and testing.
 
 Built in six approved stages: foundation, rooms, game sessions, Guess the Emoji, Christmas Hot Takes, polish.

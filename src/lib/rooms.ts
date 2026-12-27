@@ -79,6 +79,9 @@ export function toRoomError(error: unknown): RoomError {
   return new RoomError(message && message in messages ? (message as RoomErrorCode) : 'UNKNOWN')
 }
 
+/** The player is out or the room is over, so asking again can't change the answer. */
+export const isGone = (error: RoomError) => error.code === 'NOT_IN_ROOM' || error.code === 'ROOM_CLOSED'
+
 export function normalizeCode(value: string) {
   return value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, CODE_LENGTH)
 }

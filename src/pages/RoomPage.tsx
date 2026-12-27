@@ -4,7 +4,7 @@ import { PageShell } from '../components/PageShell'
 import { Button } from '../components/ui/Button'
 import { GlassCard } from '../components/ui/GlassCard'
 import { useRoom } from '../hooks/useRoom'
-import { leaveRoom, RoomError } from '../lib/rooms'
+import { isGone, leaveRoom, RoomError } from '../lib/rooms'
 import { GamePage } from './GamePage'
 import { LobbyPage } from './LobbyPage'
 
@@ -20,7 +20,7 @@ export function RoomPage({ roomId, onExit }: RoomPageProps) {
   const [leaveFailed, setLeaveFailed] = useState(false)
 
   const gone =
-    error?.code === 'NOT_IN_ROOM' ? error : state?.room.status === 'closed' ? new RoomError('ROOM_CLOSED') : null
+    error && isGone(error) ? error : state?.room.status === 'closed' ? new RoomError('ROOM_CLOSED') : null
 
   if (gone || !state) {
     const problem = gone ?? error
